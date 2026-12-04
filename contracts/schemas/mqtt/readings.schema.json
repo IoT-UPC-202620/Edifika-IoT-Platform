@@ -29,7 +29,8 @@
       "enum": [
         "temperature",
         "humidity",
-        "ultrasonic"
+        "ultrasonic",
+        "light"
       ]
     },
     "value": {
@@ -44,7 +45,8 @@
         "°C",
         "C",
         "%",
-        "cm"
+        "cm",
+        "state"
       ]
     }
   },
