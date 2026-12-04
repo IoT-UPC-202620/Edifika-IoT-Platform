@@ -18,6 +18,8 @@ x-java-env: &java-env
   RABBITMQ_USERNAME: ${RABBITMQ_USER:-edifika}
   RABBITMQ_PASSWORD: ${RABBITMQ_PASSWORD:-edifika-dev}
   JWT_SECRET: ${JWT_SECRET:-edifika-local-secret-key-must-be-at-least-32-characters}
+  # Service-to-service token shared by IAM and Residential.
+  APP_INTERNAL_TOKEN: ${APP_INTERNAL_TOKEN:-edifika-local-internal-token}
   CORS_ALLOWED_ORIGINS: ${CORS_ALLOWED_ORIGINS:-http://localhost:4200,http://localhost:3000,http://localhost:10000}
 
 x-java-service: &java-service
@@ -48,6 +50,8 @@ services:
     environment:
       <<: *java-env
       PORT: "8082"
+      DATABASE_URL: jdbc:postgresql://postgres:5432/residential_db
+      IAM_BASE_URL: http://iam:8081
       DB_URL: jdbc:postgresql://postgres:5432/residential_db
       DB_USERNAME: ${POSTGRES_USER:-edifika}
       DB_PASSWORD: ${POSTGRES_PASSWORD:-edifika-dev}
@@ -70,6 +74,10 @@ services:
       PORT: "8084"
       DATABASE_URL: jdbc:postgresql://postgres:5432/payment_db
       CULQI_SECRET_KEY: ${CULQI_SECRET_KEY:-}
+      # "culqi" requires CULQI_SECRET_KEY; defaults to the simulator locally.
+      PAYMENT_GATEWAY_PROVIDER: ${PAYMENT_GATEWAY_PROVIDER:-simulated}
+      # Ownership checks ask Residential which unit the user lives in.
+      UNITS_SERVICE_URL: http://residential:8082
 
   communications:
     <<: *java-service
@@ -170,7 +178,7 @@ services:
       EDGE_MQTT_HOST: mosquitto
       EDGE_MQTT_PORT: "1883"
       EDGE_AMQP_URL: amqp://${RABBITMQ_USER:-edifika}:${RABBITMQ_PASSWORD:-edifika-dev}@rabbitmq:5672/
-      EDGE_SYNC_BASE_URL: http://access:8089
+      EDGE_SYNC_BASE_URL: ${EDGE_SYNC_BASE_URL:-http://access:8089}
       EDGE_SYNC_API_KEY: ${GATEWAY_API_KEY:-}
       EDGE_TIMEZONE: America/Lima
     depends_on:
