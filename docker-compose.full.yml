@@ -178,7 +178,7 @@ services:
       EDGE_MQTT_HOST: mosquitto
       EDGE_MQTT_PORT: "1883"
       EDGE_AMQP_URL: amqp://${RABBITMQ_USER:-edifika}:${RABBITMQ_PASSWORD:-edifika-dev}@rabbitmq:5672/
-      EDGE_SYNC_BASE_URL: http://access:8089
+      EDGE_SYNC_BASE_URL: ${EDGE_SYNC_BASE_URL:-http://access:8089}
       EDGE_SYNC_API_KEY: ${GATEWAY_API_KEY:-}
       EDGE_TIMEZONE: America/Lima
     depends_on:
